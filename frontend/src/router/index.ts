@@ -126,3 +126,39 @@ router.beforeEach((to) => {
     return { name: "home" };
   }
 });
+
+const DEFAULT_TITLE = "چیستا | بازی آنلاین اطلاعات عمومی تک‌نفره و دو نفره";
+const DEFAULT_DESC =
+  "چیستا؛ بازی آنلاین پرسش و پاسخ و اطلاعات عمومی به زبان فارسی در دو حالت تک‌نفره و دو نفره رقابتی، با دسته‌بندی‌های متنوع، امتیاز، سکه و جدول رده‌بندی.";
+
+function setMetaTag(name: string, content: string): void {
+  let tag = document.head.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.setAttribute("name", name);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute("content", content);
+}
+
+router.afterEach((to) => {
+  const titles: Record<string, string> = {
+    login: DEFAULT_TITLE,
+    register: "ثبت‌نام در چیستا | بازی آنلاین اطلاعات عمومی",
+    home: "خانه | چیستا",
+    "solo-play": "بازی تک‌نفره | چیستا",
+    "duel-lobby": "یافتن حریف دو نفره | چیستا",
+    "duel-play": "رقابت دو نفره | چیستا",
+    leaderboard: "جدول امتیازات | چیستا",
+    settings: "تنظیمات | چیستا",
+  };
+  const routeName = typeof to.name === "string" ? to.name : "";
+  document.title = titles[routeName] ?? (to.path.startsWith("/admin") ? "پنل مدیریت | چیستا" : DEFAULT_TITLE);
+  setMetaTag("description", DEFAULT_DESC);
+  setMetaTag(
+    "robots",
+    routeName === "login"
+      ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      : "noindex, nofollow"
+  );
+});
